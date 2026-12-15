@@ -1,5 +1,21 @@
 name: incidentops
 
+x-app: &app
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  expose: ["8000"]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  networks: [backend]
+
 services:
   db:
     image: postgres:16-alpine
@@ -32,31 +48,54 @@ services:
     mem_limit: 192m
     networks: [backend]
 
-  app:
+  app-blue:
+    <<: *app
     build:
       context: ../app
       args:
-        APP_VERSION: ${APP_VERSION}
-    image: incidentops-app:${APP_VERSION}
-    restart: unless-stopped
+        APP_VERSION: ${BLUE_VERSION}
+    image: incidentops-app:${BLUE_VERSION}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       CHAOS_ENABLED: ${CHAOS_ENABLED}
-      APP_VERSION: ${APP_VERSION}
+      APP_VERSION: ${BLUE_VERSION}
+
+  app-green:
+    <<: *app
+    profiles: ["green"]
+    build:
+      context: ../app
+      args:
+        APP_VERSION: ${GREEN_VERSION}
+    image: incidentops-app:${GREEN_VERSION}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      CHAOS_ENABLED: ${CHAOS_ENABLED}
+      APP_VERSION: ${GREEN_VERSION}
+
+  nginx:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    restart: unless-stopped
     depends_on:
-      db:
-        condition: service_healthy
-      redis:
+      app-blue:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      - "8080:8080"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/active:/etc/nginx/active:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 256m
-    cpus: 0.5
+    mem_limit: 128m
     networks: [backend]
 
 volumes:
