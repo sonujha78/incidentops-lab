@@ -1,0 +1,4 @@
+postgres_password = "change_me_please"
+app_version       = "0.1.0"
+nginx_port        = 8081
+chaos_enabled     = false
