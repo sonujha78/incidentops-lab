@@ -74,6 +74,12 @@ services:
     mem_limit: 32m
     networks: [backend]
 
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    restart: unless-stopped
+    mem_limit: 32m
+    networks: [backend]
+
   alertmanager:
     image: prom/alertmanager:v0.27.0
     restart: unless-stopped

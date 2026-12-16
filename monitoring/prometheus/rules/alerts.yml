@@ -2,12 +2,21 @@ groups:
   - name: incidentops-service
     rules:
       - alert: ServiceDown
-        expr: up{job="app"} == 0
+        expr: probe_success{job="entrypoint-probe"} == 0
         for: 1m
         labels: { severity: critical }
         annotations:
-          summary: "App is down"
-          description: "Prometheus cannot scrape the app for over 1 minute."
+          summary: "Service is unreachable through the public entrypoint"
+          description: "The synthetic probe of /health through Nginx has been failing for over 1 minute."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/service-down.md"
+
+      - alert: AppInstanceDown
+        expr: up{job="app"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "App instance {{ $labels.colour }} is not responding"
+          description: "One colour is down. If it is the idle colour, rollback is not available."
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/service-down.md"
 
       - alert: NginxDown

@@ -156,7 +156,7 @@
       "targets": [
         {
           "refId": "A",
-          "legendFormat": "{{job}}",
+          "legendFormat": "{{instance}}",
           "expr": "up"
         }
       ]
@@ -184,7 +184,7 @@
       "targets": [
         {
           "refId": "A",
-          "legendFormat": "app (RSS)",
+          "legendFormat": "app {{colour}}",
           "expr": "process_resident_memory_bytes{job=\"app\"} / 1024 / 1024"
         },
         {
@@ -217,7 +217,7 @@
       "targets": [
         {
           "refId": "A",
-          "legendFormat": "app",
+          "legendFormat": "app {{colour}}",
           "expr": "rate(process_cpu_seconds_total{job=\"app\"}[1m])"
         },
         {

@@ -2,6 +2,7 @@
 # Incident drills for IncidentOps Lab.
 # Usage: scripts/chaos.sh <on|off|status|crash|crash-fix|leak|slow [seconds]|reset>
 set -euo pipefail
+trap 'echo "!! chaos.sh failed at line $LINENO" >&2' ERR
 cd "$(dirname "$0")/../deploy"
 
 CONF="nginx/active/upstream.conf"
@@ -9,7 +10,7 @@ active() { grep -o 'app-[a-z]*' "$CONF" | head -1 | sed 's/app-//'; }
 other()  { if [[ "$(active)" == "blue" ]]; then echo green; else echo blue; fi; }
 up()     { echo "$1" | tr '[:lower:]' '[:upper:]'; }
 set_env() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
-recreate() { docker compose --profile green up -d --build --force-recreate --no-deps "$@" >/dev/null; }
+recreate() { docker compose --progress quiet --profile green up -d --build --force-recreate --no-deps "$@"; }
 reload_nginx() { docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 || true; }
 
 set_chaos() {
