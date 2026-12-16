@@ -69,13 +69,27 @@ case "${1:-}" in
     echo ">> done"
     ;;
 
+  stale-ip)
+    A="$(active)"; C="incidentops-app-$A-1"
+    OLD="$(docker inspect -f '{{(index .NetworkSettings.Networks "incidentops_backend").IPAddress}}' "$C")"
+    NEW="$(echo "$OLD" | awk -F. '{printf "%s.%s.%s.250", $1,$2,$3}')"
+    [[ "$NEW" == "$OLD" ]] && NEW="$(echo "$OLD" | awk -F. '{printf "%s.%s.%s.249", $1,$2,$3}')"
+    docker network disconnect incidentops_backend "$C"
+    docker network connect --ip "$NEW" --alias "app-$A" incidentops_backend "$C"
+    echo ">> app-$A (LIVE) moved from $OLD to $NEW (same as a restart that gets a new IP)."
+    echo ">> Does the entrypoint still work? Compare nginx logs with 'docker inspect'."
+    ;;
+
+  redis-down) docker compose stop redis; echo ">> redis stopped" ;;
+  redis-up)   docker compose start redis; echo ">> redis started" ;;
+
   reset)
     for c in blue green; do set_env "$(up "$c")_FORCE_CRASH" false; set_env "$(up "$c")_FORCE_NOT_READY" false; done
     set_chaos false
     ;;
 
   *)
-    echo "usage: $0 <on|off|status|crash|crash-fix|leak|slow [seconds]|reset>" >&2
+    echo "usage: $0 <on|off|status|crash|crash-fix|leak|slow [seconds]|stale-ip|redis-down|redis-up|reset>" >&2
     exit 1
     ;;
 esac
