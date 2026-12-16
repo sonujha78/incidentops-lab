@@ -164,7 +164,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Container memory (MB)",
+      "title": "Memory (MB): app RSS and Redis",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -184,15 +184,20 @@
       "targets": [
         {
           "refId": "A",
-          "legendFormat": "{{container_label_com_docker_compose_service}}",
-          "expr": "sum by (container_label_com_docker_compose_service) (container_memory_working_set_bytes{container_label_com_docker_compose_project=\"incidentops\"}) / 1024 / 1024"
+          "legendFormat": "app (RSS)",
+          "expr": "process_resident_memory_bytes{job=\"app\"} / 1024 / 1024"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "redis",
+          "expr": "redis_memory_used_bytes / 1024 / 1024"
         }
       ]
     },
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Container CPU (cores)",
+      "title": "CPU (cores): app and Redis",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -212,8 +217,13 @@
       "targets": [
         {
           "refId": "A",
-          "legendFormat": "{{container_label_com_docker_compose_service}}",
-          "expr": "sum by (container_label_com_docker_compose_service) (rate(container_cpu_usage_seconds_total{container_label_com_docker_compose_project=\"incidentops\"}[1m]))"
+          "legendFormat": "app",
+          "expr": "rate(process_cpu_seconds_total{job=\"app\"}[1m])"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "redis",
+          "expr": "rate(redis_cpu_user_seconds_total[1m]) + rate(redis_cpu_sys_seconds_total[1m])"
         }
       ]
     },

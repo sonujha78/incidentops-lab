@@ -1,0 +1,98 @@
+groups:
+  - name: incidentops-service
+    rules:
+      - alert: ServiceDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "App is down"
+          description: "Prometheus cannot scrape the app for over 1 minute."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/service-down.md"
+
+      - alert: NginxDown
+        expr: up{job="nginx"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Nginx exporter cannot reach Nginx"
+          description: "The entrypoint proxy looks down."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/service-down.md"
+
+      - alert: High5xxRate
+        expr: |
+          100 * (sum(rate(http_requests_total{status=~"5.."}[2m])) or vector(0))
+          / clamp_min(sum(rate(http_requests_total[2m])), 0.001) > 5
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "5xx error rate above 5%"
+          description: "{{ $value | printf \"%.1f\" }}% of requests are failing."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/high-error-rate.md"
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 3m
+        labels: { severity: warning }
+        annotations:
+          summary: "p95 latency above 500 ms"
+          description: "p95 latency is {{ $value | printf \"%.2f\" }}s."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/high-latency.md"
+
+      - alert: AppMemoryHigh
+        expr: process_resident_memory_bytes{job="app"} > 200 * 1024 * 1024
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "App memory above 200 MB (limit 256 MB)"
+          description: "Possible memory leak, the container will be OOM-killed near 256 MB."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/memory-leak.md"
+
+  - name: incidentops-data
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "PostgreSQL is unreachable"
+          description: "postgres-exporter cannot connect to the database."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/database-issues.md"
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Redis is unreachable"
+          description: "redis-exporter cannot connect to Redis."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/redis-down.md"
+
+      - alert: PostgresConnectionsHigh
+        expr: sum(pg_stat_database_numbackends) > 80
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "PostgreSQL connections above 80 (default max is 100)"
+          description: "{{ $value }} connections are open."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/database-issues.md"
+
+  - name: incidentops-host
+    rules:
+      - alert: HostDiskHigh
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs"}) > 80
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Root disk above 80%"
+          description: "Disk is {{ $value | printf \"%.0f\" }}% full."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/disk-full.md"
+
+      - alert: HostMemoryHigh
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Host memory above 90%"
+          description: "Memory is {{ $value | printf \"%.0f\" }}% used."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/host-resources.md"

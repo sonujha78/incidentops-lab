@@ -10,3 +10,5 @@ __pycache__/
 *.bak
 *.bak
 terraform.tfvars
+*.secret
+monitoring/alertmanager/alertmanager.generated.yml
