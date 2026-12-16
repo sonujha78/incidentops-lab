@@ -1,5 +1,5 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 prometheus-client==0.21.1
-psycopg[binary]==3.2.13
+psycopg[binary]==3.3.10
 redis==5.2.1
