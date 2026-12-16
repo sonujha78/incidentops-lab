@@ -40,11 +40,11 @@ groups:
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/high-latency.md"
 
       - alert: AppMemoryHigh
-        expr: process_resident_memory_bytes{job="app"} > 200 * 1024 * 1024
-        for: 2m
+        expr: process_resident_memory_bytes{job="app"} > 150 * 1024 * 1024
+        for: 1m
         labels: { severity: warning }
         annotations:
-          summary: "App memory above 200 MB (limit 256 MB)"
+          summary: "App memory above 150 MB (limit 256 MB)"
           description: "Possible memory leak, the container will be OOM-killed near 256 MB."
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/memory-leak.md"
 

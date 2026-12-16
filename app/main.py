@@ -22,6 +22,11 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 CHAOS_ENABLED = os.getenv("CHAOS_ENABLED", "false").lower() == "true"
 APP_VERSION = os.getenv("APP_VERSION", "dev")
 
+# Incident drill: simulate a bad config that makes the process die at startup
+if os.getenv("FORCE_CRASH", "false").lower() == "true":
+    sys.stderr.write(json.dumps({"level": "ERROR", "msg": "fatal: invalid configuration, required setting missing"}) + "\n")
+    sys.exit(1)
+
 
 # ---------- structured JSON logging ----------
 class JsonFormatter(logging.Formatter):

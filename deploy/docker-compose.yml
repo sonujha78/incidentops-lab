@@ -83,6 +83,7 @@ services:
       CHAOS_ENABLED: ${CHAOS_ENABLED}
       APP_VERSION: ${BLUE_VERSION}
       FORCE_NOT_READY: ${BLUE_FORCE_NOT_READY:-false}
+      FORCE_CRASH: ${BLUE_FORCE_CRASH:-false}
 
   app-green:
     <<: *app
@@ -98,6 +99,7 @@ services:
       CHAOS_ENABLED: ${CHAOS_ENABLED}
       APP_VERSION: ${GREEN_VERSION}
       FORCE_NOT_READY: ${GREEN_FORCE_NOT_READY:-false}
+      FORCE_CRASH: ${GREEN_FORCE_CRASH:-false}
 
   nginx:
     image: nginxinc/nginx-unprivileged:1.27-alpine
