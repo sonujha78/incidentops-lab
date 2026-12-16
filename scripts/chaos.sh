@@ -9,7 +9,7 @@ active() { grep -o 'app-[a-z]*' "$CONF" | head -1 | sed 's/app-//'; }
 other()  { if [[ "$(active)" == "blue" ]]; then echo green; else echo blue; fi; }
 up()     { echo "$1" | tr '[:lower:]' '[:upper:]'; }
 set_env() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
-recreate() { docker compose --profile green up -d --force-recreate --no-deps "$@" >/dev/null; }
+recreate() { docker compose --profile green up -d --build --force-recreate --no-deps "$@" >/dev/null; }
 reload_nginx() { docker compose exec -T nginx nginx -s reload >/dev/null 2>&1 || true; }
 
 set_chaos() {
@@ -55,7 +55,7 @@ case "${1:-}" in
       sleep 5
     done
     echo ">> restarts=$(docker inspect -f '{{.RestartCount}}' "$CID" 2>/dev/null || echo '?')"
-    docker events --since 10m --until "$(date +%s)" --filter event=oom --format '{{.Time}} OOM {{.Actor.Attributes.name}}' || true
+    docker events --since 10m --until "$(date +%s)" --filter event=oom --format '{{.Time}} OOM {{.Actor.Attributes.name}}' | grep incidentops || echo '>> no OOM event for incidentops containers'
     ;;
 
   slow)
