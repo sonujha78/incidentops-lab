@@ -60,7 +60,7 @@ groups:
   - name: incidentops-data
     rules:
       - alert: PostgresDown
-        expr: pg_up == 0
+        expr: absent(pg_up == 1)
         for: 1m
         labels: { severity: critical }
         annotations:
@@ -87,11 +87,11 @@ groups:
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/redis-down.md"
 
       - alert: PostgresConnectionsHigh
-        expr: sum(pg_stat_database_numbackends) / max(pg_settings_max_connections) > 0.8
-        for: 2m
+        expr: sum(pg_stat_database_numbackends) / max(pg_settings_max_connections) > 0.7
+        for: 1m
         labels: { severity: warning }
         annotations:
-          summary: "PostgreSQL connections above 80% of max_connections"
+          summary: "PostgreSQL connections above 70% of max_connections"
           description: "{{ $value | humanizePercentage }} of connections are in use."
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/database-issues.md"
 

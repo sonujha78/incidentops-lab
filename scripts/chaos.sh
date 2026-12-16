@@ -84,13 +84,13 @@ case "${1:-}" in
   redis-up)   docker compose start redis; echo ">> redis started" ;;
 
   db-hog)
-    set -a; source <(grep -E '^POSTGRES_(USER|PASSWORD|DB)=' .env); set +a
+    set -a; source <(grep -E '^(POSTGRES_DB|APP_DB_(USER|PASSWORD))=' .env); set +a
     docker rm -f chaos-dbhog >/dev/null 2>&1 || true
     docker run -d --rm --name chaos-dbhog --network incidentops_backend --memory 512m \
-      -e PGHOST=db -e PGUSER="$POSTGRES_USER" -e PGPASSWORD="$POSTGRES_PASSWORD" -e PGDATABASE="$POSTGRES_DB" \
+      -e PGHOST=db -e PGUSER="$APP_DB_USER" -e PGPASSWORD="$APP_DB_PASSWORD" -e PGDATABASE="$POSTGRES_DB" \
       postgres:16-alpine \
-      sh -c 'for i in $(seq 1 49); do psql -qc "SELECT pg_sleep(240)" >/dev/null 2>&1 & done; wait' >/dev/null
-    echo ">> a runaway client is now holding 49 of 50 connections for 4 minutes"
+      sh -c 'for i in $(seq 1 45); do psql -qc "SELECT pg_sleep(240)" >/dev/null 2>&1 & done; wait' >/dev/null
+    echo ">> a runaway client (role $APP_DB_USER) now holds its 40 allowed connections for 4 minutes"
     ;;
 
   db-hog-stop) docker rm -f chaos-dbhog >/dev/null 2>&1 || true; echo ">> hog removed" ;;

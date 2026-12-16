@@ -20,3 +20,8 @@
 - Connection pool with a hard cap per service.
 - Per-role `CONNECTION LIMIT`, `idle_in_transaction_session_timeout` and `statement_timeout`.
 - Alert at 80% so there is time to act before 100%.
+
+## Design notes from the drill (postmortem 006)
+- The application connects as `app_rw` (no superuser, `CONNECTION LIMIT 40`). Admin, exporter and backup use the superuser, so 10 of 50 slots stay available even when the app role is exhausted.
+- `client_connection_check_interval=5000` lets PostgreSQL cancel a running query soon after its client disconnects.
+- `PostgresDown` uses `absent(pg_up == 1)` so a database that is too full to answer the exporter still raises an alert.

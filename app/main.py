@@ -128,7 +128,6 @@ def index():
 @app.post("/items")
 def create_item(name: str):
     with psycopg.connect(DATABASE_URL, connect_timeout=2) as conn:
-        conn.execute("CREATE TABLE IF NOT EXISTS items (id SERIAL PRIMARY KEY, name TEXT)")
         row = conn.execute("INSERT INTO items (name) VALUES (%s) RETURNING id", (name,)).fetchone()
     return {"id": row[0], "name": name}
 

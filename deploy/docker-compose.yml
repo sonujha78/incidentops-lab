@@ -21,7 +21,14 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-    command: ["postgres", "-c", "max_connections=50"]
+    command:
+      - postgres
+      - -c
+      - max_connections=50
+      - -c
+      - client_connection_check_interval=5000
+      - -c
+      - idle_in_transaction_session_timeout=30000
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -80,7 +87,7 @@ services:
         APP_VERSION: ${BLUE_VERSION}
     image: incidentops-app:${BLUE_VERSION}
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       CHAOS_ENABLED: ${CHAOS_ENABLED}
       APP_VERSION: ${BLUE_VERSION}
@@ -96,7 +103,7 @@ services:
         APP_VERSION: ${GREEN_VERSION}
     image: incidentops-app:${GREEN_VERSION}
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       CHAOS_ENABLED: ${CHAOS_ENABLED}
       APP_VERSION: ${GREEN_VERSION}
