@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Instantly send traffic back to the previous colour and verify it.
 set -euo pipefail
+export BUILDKIT_PROGRESS=plain COMPOSE_PROGRESS=plain
 cd "$(dirname "$0")/../deploy"
 
 CONF="nginx/active/upstream.conf"

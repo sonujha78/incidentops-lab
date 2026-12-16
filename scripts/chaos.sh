@@ -2,6 +2,7 @@
 # Incident drills for IncidentOps Lab.
 # Usage: scripts/chaos.sh <on|off|status|crash|crash-fix|leak|slow [seconds]|reset>
 set -euo pipefail
+export BUILDKIT_PROGRESS=plain COMPOSE_PROGRESS=plain
 trap 'echo "!! chaos.sh failed at line $LINENO" >&2' ERR
 cd "$(dirname "$0")/../deploy"
 

@@ -4,6 +4,7 @@
 # Builds <version> into the idle colour, smoke-tests it, switches traffic,
 # verifies through nginx, and keeps the previous colour running for rollback.
 set -euo pipefail
+export BUILDKIT_PROGRESS=plain COMPOSE_PROGRESS=plain
 cd "$(dirname "$0")/../deploy"
 
 VERSION="${1:-}"
