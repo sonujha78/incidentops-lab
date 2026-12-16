@@ -22,3 +22,9 @@
 - Config validation at startup plus a CI smoke test.
 - Smoke test before switching traffic (already in `deploy.sh`).
 - Keep the previous colour running after a deploy.
+
+## Symptoms you may see
+- **502 Bad Gateway:** Nginx cannot connect to the app (connection refused). Often a crash loop or a stale upstream IP after a restart.
+- **504 Gateway Timeout:** the connection attempt timed out. Seen while a container is restarting.
+- `AppInstanceDown` (warning) means one colour is down. If it is the idle colour, rollback is not available until it is repaired.
+- `ServiceDown` (critical) is based on a probe of `/health` through Nginx, so it fires only when users are affected.
