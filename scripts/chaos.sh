@@ -83,13 +83,25 @@ case "${1:-}" in
   redis-down) docker compose stop redis; echo ">> redis stopped" ;;
   redis-up)   docker compose start redis; echo ">> redis started" ;;
 
+  db-hog)
+    set -a; source <(grep -E '^POSTGRES_(USER|PASSWORD|DB)=' .env); set +a
+    docker rm -f chaos-dbhog >/dev/null 2>&1 || true
+    docker run -d --rm --name chaos-dbhog --network incidentops_backend --memory 512m \
+      -e PGHOST=db -e PGUSER="$POSTGRES_USER" -e PGPASSWORD="$POSTGRES_PASSWORD" -e PGDATABASE="$POSTGRES_DB" \
+      postgres:16-alpine \
+      sh -c 'for i in $(seq 1 49); do psql -qc "SELECT pg_sleep(240)" >/dev/null 2>&1 & done; wait' >/dev/null
+    echo ">> a runaway client is now holding 49 of 50 connections for 4 minutes"
+    ;;
+
+  db-hog-stop) docker rm -f chaos-dbhog >/dev/null 2>&1 || true; echo ">> hog removed" ;;
+
   reset)
     for c in blue green; do set_env "$(up "$c")_FORCE_CRASH" false; set_env "$(up "$c")_FORCE_NOT_READY" false; done
     set_chaos false
     ;;
 
   *)
-    echo "usage: $0 <on|off|status|crash|crash-fix|leak|slow [seconds]|stale-ip|redis-down|redis-up|reset>" >&2
+    echo "usage: $0 <on|off|status|crash|crash-fix|leak|slow [seconds]|stale-ip|redis-down|redis-up|db-hog|db-hog-stop|reset>" >&2
     exit 1
     ;;
 esac

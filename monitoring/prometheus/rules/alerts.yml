@@ -87,12 +87,12 @@ groups:
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/redis-down.md"
 
       - alert: PostgresConnectionsHigh
-        expr: sum(pg_stat_database_numbackends) > 80
+        expr: sum(pg_stat_database_numbackends) / max(pg_settings_max_connections) > 0.8
         for: 2m
         labels: { severity: warning }
         annotations:
-          summary: "PostgreSQL connections above 80 (default max is 100)"
-          description: "{{ $value }} connections are open."
+          summary: "PostgreSQL connections above 80% of max_connections"
+          description: "{{ $value | humanizePercentage }} of connections are in use."
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/database-issues.md"
 
   - name: incidentops-host
