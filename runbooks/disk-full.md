@@ -21,3 +21,10 @@
 - Alert at 80% leaves time to act (already in place).
 - Keep only the last few image versions; send backups off the host.
 - Put Docker's data directory on its own volume so a full data disk cannot take the OS down.
+
+## Real case from this project (2026-12-16)
+`HostDiskHigh` fired for real: the root filesystem was 94% full (164 GB used of 185 GB, 12 GB free).
+- `docker system df`: images 19.9 GB (7.8 GB reclaimable), volumes 28.8 GB (13.5 GB reclaimable), build cache 4.5 GB.
+- incidentops itself was small: its volumes total about 110 MB (PostgreSQL 65 MB, Prometheus 30 MB, Grafana 15 MB).
+- `make disk-cleanup` removed ten old image tags, but they share layers, so the host only recovered about 1 GB (12 GB to 13 GB free).
+- Conclusion: the pressure came from other data on the machine, not from this project. Always measure before cleaning, and never prune volumes that belong to something else.
