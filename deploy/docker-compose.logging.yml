@@ -1,0 +1,38 @@
+name: incidentops
+
+services:
+  loki:
+    image: grafana/loki:3.3.2
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki-config.yml"]
+    volumes:
+      - ../monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - lokidata:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    mem_limit: 384m
+    networks: [backend]
+
+  alloy:
+    image: grafana/alloy:v1.5.1
+    restart: unless-stopped
+    user: "0:0"   # needs read access to the docker socket
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ../monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloydata:/var/lib/alloy/data
+    depends_on: [loki]
+    mem_limit: 192m
+    networks: [backend]
+
+volumes:
+  lokidata:
+  alloydata:
+
+networks:
+  backend:

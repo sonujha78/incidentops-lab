@@ -1,0 +1,44 @@
+{
+  "title": "IncidentOps - Logs",
+  "uid": "incidentops-logs",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Log lines per minute by service",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 0 },
+      "targets": [ { "refId": "A", "legendFormat": "{{service}}", "expr": "sum by (service) (count_over_time({project=\"incidentops\"}[1m]))" } ]
+    },
+    {
+      "id": 2, "type": "logs", "title": "App errors",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 7 },
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "targets": [ { "refId": "A", "expr": "{project=\"incidentops\", service=~\"app-.*\"} | json | level=\"ERROR\"" } ]
+    },
+    {
+      "id": 3, "type": "logs", "title": "Nginx 5xx and 429 responses",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 7 },
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "targets": [ { "refId": "A", "expr": "{project=\"incidentops\", service=\"nginx\"} | json | status >= 429" } ]
+    },
+    {
+      "id": 4, "type": "logs", "title": "Slow requests (over 1s) across the stack",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 16 },
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "targets": [ { "refId": "A", "expr": "{project=\"incidentops\", service=~\"app-.*|nginx\"} | json | duration_ms > 1000 or req_time > 1" } ]
+    },
+    {
+      "id": 5, "type": "logs", "title": "All logs",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 25 },
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "targets": [ { "refId": "A", "expr": "{project=\"incidentops\"}" } ]
+    }
+  ]
+}
