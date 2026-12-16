@@ -54,13 +54,13 @@ services:
       context: ../app
       args:
         APP_VERSION: ${BLUE_VERSION}
-      FORCE_NOT_READY: ${BLUE_FORCE_NOT_READY:-false}
     image: incidentops-app:${BLUE_VERSION}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       CHAOS_ENABLED: ${CHAOS_ENABLED}
       APP_VERSION: ${BLUE_VERSION}
+      FORCE_NOT_READY: ${BLUE_FORCE_NOT_READY:-false}
 
   app-green:
     <<: *app
@@ -69,13 +69,13 @@ services:
       context: ../app
       args:
         APP_VERSION: ${GREEN_VERSION}
-      FORCE_NOT_READY: ${GREEN_FORCE_NOT_READY:-false}
     image: incidentops-app:${GREEN_VERSION}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       CHAOS_ENABLED: ${CHAOS_ENABLED}
       APP_VERSION: ${GREEN_VERSION}
+      FORCE_NOT_READY: ${GREEN_FORCE_NOT_READY:-false}
 
   nginx:
     image: nginxinc/nginx-unprivileged:1.27-alpine
