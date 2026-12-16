@@ -96,3 +96,23 @@ groups:
           summary: "Host memory above 90%"
           description: "Memory is {{ $value | printf \"%.0f\" }}% used."
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/host-resources.md"
+
+  - name: incidentops-backup
+    rules:
+      - alert: BackupTooOld
+        expr: time() - backup_last_success_timestamp_seconds > 26 * 3600
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "No successful database backup in the last 26 hours"
+          description: "Last good backup was {{ $value | humanizeDuration }} ago."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/backup-failed.md"
+
+      - alert: BackupLastRunFailed
+        expr: backup_last_run_success == 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "The most recent backup run failed"
+          description: "pg_dump returned an error."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/backup-failed.md"

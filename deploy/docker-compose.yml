@@ -48,6 +48,28 @@ services:
     mem_limit: 192m
     networks: [backend]
 
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["sh", "/scripts/backup-loop.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+    volumes:
+      - ../scripts/backup-loop.sh:/scripts/backup-loop.sh:ro
+      - backups:/backups
+      - backupmetrics:/textfiles
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    networks: [backend]
+
   app-blue:
     <<: *app
     build:
@@ -101,6 +123,8 @@ services:
     networks: [backend]
 
 volumes:
+  backups:
+  backupmetrics:
   pgdata:
   redisdata:
 

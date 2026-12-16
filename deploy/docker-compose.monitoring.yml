@@ -36,10 +36,11 @@ services:
   node-exporter:
     image: prom/node-exporter:v1.8.2
     restart: unless-stopped
-    command: ["--path.rootfs=/host"]
+    command: ["--path.rootfs=/host", "--collector.textfile.directory=/textfiles"]
     pid: host
     volumes:
       - /:/host:ro,rslave
+      - backupmetrics:/textfiles:ro
     mem_limit: 64m
     networks: [backend]
 
@@ -88,6 +89,7 @@ services:
     networks: [backend]
 
 volumes:
+  backupmetrics:
   alertdata:
   promdata:
   grafanadata:
