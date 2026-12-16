@@ -51,6 +51,7 @@ log.propagate = False
 # ---------- metrics ----------
 REQUESTS = Counter("http_requests_total", "HTTP requests", ["method", "path", "status"])
 LATENCY = Histogram("http_request_duration_seconds", "Request latency", ["path"])
+CACHE_ERRORS = Counter("cache_errors_total", "Redis errors handled by falling back to the database")
 
 app = FastAPI(title="incidentops-lab", version=APP_VERSION)
 _leak = []  # used by the memory-leak drill
@@ -134,15 +135,27 @@ def create_item(name: str):
 
 @app.get("/items/{item_id}")
 def get_item(item_id: int):
-    cache = redis.Redis.from_url(REDIS_URL, socket_connect_timeout=2)
-    cached = cache.get(f"item:{item_id}")
+    cache = None
+    cached = None
+    try:
+        cache = redis.Redis.from_url(REDIS_URL, socket_connect_timeout=1, socket_timeout=1)
+        cached = cache.get(f"item:{item_id}")
+    except Exception as exc:  # noqa: BLE001 - cache is optional, never fail the request
+        CACHE_ERRORS.inc()
+        log.warning("cache unavailable, falling back to database",
+                    extra={"extra_fields": {"error": str(exc)}})
+        cache = None
     if cached:
         return {"id": item_id, "name": cached.decode(), "cached": True}
     with psycopg.connect(DATABASE_URL, connect_timeout=2) as conn:
         row = conn.execute("SELECT name FROM items WHERE id = %s", (item_id,)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="not found")
-    cache.setex(f"item:{item_id}", 60, row[0])
+    if cache is not None:
+        try:
+            cache.setex(f"item:{item_id}", 60, row[0])
+        except Exception:  # noqa: BLE001
+            CACHE_ERRORS.inc()
     return {"id": item_id, "name": row[0], "cached": False}
 
 

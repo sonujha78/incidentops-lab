@@ -77,6 +77,15 @@ groups:
           description: "redis-exporter cannot connect to Redis."
           runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/redis-down.md"
 
+      - alert: CacheFallbackActive
+        expr: increase(cache_errors_total[5m]) > 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "App is falling back to the database because Redis is failing"
+          description: "Requests still succeed but are slower and the database takes more load."
+          runbook_url: "https://github.com/sonujha78/incidentops-lab/blob/main/runbooks/redis-down.md"
+
       - alert: PostgresConnectionsHigh
         expr: sum(pg_stat_database_numbackends) > 80
         for: 2m
