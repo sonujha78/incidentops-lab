@@ -94,6 +94,8 @@ def health():
 @app.get("/ready")
 def ready():
     """Readiness: dependencies are reachable."""
+    if os.getenv("FORCE_NOT_READY", "false").lower() == "true":
+        raise HTTPException(status_code=503, detail={"forced": "FORCE_NOT_READY is set"})
     problems = {}
     for name, fn in (("postgres", check_db), ("redis", check_redis)):
         try:

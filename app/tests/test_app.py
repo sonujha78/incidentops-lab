@@ -33,3 +33,8 @@ def test_ready_fails_when_db_down(monkeypatch):
 
 def test_chaos_disabled_by_default():
     assert client.get("/chaos/slow").status_code == 404
+
+
+def test_ready_forced_not_ready(monkeypatch):
+    monkeypatch.setenv("FORCE_NOT_READY", "true")
+    assert client.get("/ready").status_code == 503
